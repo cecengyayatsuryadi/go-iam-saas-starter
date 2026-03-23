@@ -1,0 +1,13 @@
+.git
+.gitignore
+.idea
+.env
+.env.example
+*.md
+Dockerfile
+docker-compose.yml
+node_modules
+dist
+build
+*.log
+.DS_Store
