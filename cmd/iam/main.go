@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
 	"net/http"
 	"os"
 	"os/signal"
@@ -14,6 +13,7 @@ import (
 	"iam/internal/handler"
 	"iam/internal/middleware"
 
+	"github.com/fatih/color"
 	"github.com/joho/godotenv"
 )
 
@@ -21,7 +21,6 @@ func main() {
 	_ = godotenv.Load()
 	database.InitDB()
 
-	// --- ROUTES ---
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/register", handler.RegisterHandler)
 	mux.HandleFunc("/api/login", handler.LoginHandler)
@@ -40,41 +39,36 @@ func main() {
 		),
 	)
 
-	// --- SERVER SETUP ---
 	server := &http.Server{
 		Addr:    ":8080",
 		Handler: mux,
 	}
 
-	// Channel untuk menangkap sinyal stop (Ctrl+C, SIGTERM)
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 
-	// Jalankan server di goroutine agar tidak mem-block main thread
 	go func() {
-		fmt.Printf("🚀 IAM Server (Structured & Graceful) jalan di http://localhost%s\n", server.Addr)
+		color.Cyan("starting iam server on http://localhost%s", server.Addr)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("Gagal menjalankan server: %v", err)
+			color.Red("error: failed to start server: %v", err)
+			os.Exit(1)
 		}
 	}()
 
-	// --- GRACEFUL SHUTDOWN LOGIC ---
-	<-stop // Tunggu sinyal stop datang
-	fmt.Println("\n⚠️ Mematikan server secara perlahan...")
+	<-stop
+	color.Yellow("\nshutting down server gracefully...")
 
-	// Beri waktu 5 detik untuk menyelesaikan request yang masih berjalan
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := server.Shutdown(ctx); err != nil {
-		log.Fatalf("Gagal mematikan server: %v", err)
+		color.Red("error: server shutdown failed: %v", err)
 	}
 
-	// Tutup koneksi database dengan rapi
 	if database.Conn != nil {
 		database.Conn.Close(context.Background())
-		fmt.Println("🔌 Koneksi Database ditutup.")
+		color.Yellow("database connection closed")
 	}
 
-	fmt.Println("✅ Server sudah berhenti dengan aman.")
+	color.Green("server stopped successfully")
 }

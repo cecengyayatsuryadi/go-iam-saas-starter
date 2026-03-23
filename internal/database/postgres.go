@@ -3,9 +3,9 @@ package database
 import (
 	"context"
 	"fmt"
-	"log"
 	"os"
 
+	"github.com/fatih/color"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -30,7 +30,8 @@ func InitDB() {
 	var err error
 	Conn, err = pgx.Connect(context.Background(), dsn)
 	if err != nil {
-		log.Fatalf("Gagal konek ke database: %v", err)
+		color.Red("error: failed to connect to database: %v", err)
+		os.Exit(1)
 	}
-	log.Println("✅ Database Connected")
+	color.Green("database connection established")
 }

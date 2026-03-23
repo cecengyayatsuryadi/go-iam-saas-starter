@@ -14,7 +14,10 @@ import (
 )
 
 func Register(ctx context.Context, username, email, password string, tenantID int64) (int64, error) {
-	hashedPassword, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return 0, err
+	}
 
 	user := &model.User{
 		Username:     username,
@@ -29,15 +32,13 @@ func Register(ctx context.Context, username, email, password string, tenantID in
 func Login(ctx context.Context, email, password string) (string, error) {
 	user, err := repository.GetUserByEmail(ctx, email)
 	if err != nil {
-		return "", errors.New("user not found")
+		return "", errors.New("invalid credentials")
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password))
-	if err != nil {
-		return "", errors.New("wrong password")
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		return "", errors.New("invalid credentials")
 	}
 
-	// JWT Logic
 	jwtSecret := []byte(os.Getenv("JWT_SECRET"))
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id":   user.ID,

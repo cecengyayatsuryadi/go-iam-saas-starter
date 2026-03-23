@@ -10,8 +10,8 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Build aplikasi
-RUN go build -o main .
+# Build aplikasi dari folder cmd/iam
+RUN go build -o main ./cmd/iam/main.go
 
 # Step 2: Run stage (Lightweight image)
 FROM alpine:latest
