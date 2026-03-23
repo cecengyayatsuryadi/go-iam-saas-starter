@@ -20,6 +20,9 @@ func main() {
 	http.HandleFunc("/api/register", handler.RegisterHandler)
 	http.HandleFunc("/api/login", handler.LoginHandler)
 	
+	// SaaS Tenant Route
+	http.HandleFunc("/api/tenant/register", handler.RegisterTenantHandler)
+	
 	// Route Protected
 	http.HandleFunc("/api/me", middleware.AuthMiddleware(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, "Halo, kamu terverifikasi!")
