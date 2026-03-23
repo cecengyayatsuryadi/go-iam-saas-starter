@@ -9,6 +9,9 @@ import (
 	"github.com/go-playground/validator/v10"
 )
 
+// Inisialisasi validator sekali saja
+var validate = validator.New()
+
 type TenantRegisterInput struct {
 	TenantName string `json:"tenant_name" validate:"required,min=3"`
 	Domain     string `json:"domain" validate:"required"`
@@ -29,7 +32,7 @@ func RegisterTenantHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// VALIDASI
+	// VALIDASI (DIBUTUHKAN)
 	if err := validate.Struct(input); err != nil {
 		http.Error(w, "Validation failed: "+err.Error(), http.StatusBadRequest)
 		return

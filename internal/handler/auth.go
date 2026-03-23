@@ -2,15 +2,10 @@ package handler
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 
 	"iam/internal/service"
-
-	"github.com/go-playground/validator/v10"
 )
-
-var validate = validator.New()
 
 type RegisterInput struct {
 	Username string `json:"username" validate:"required,min=3,max=50"`
@@ -36,7 +31,7 @@ func RegisterHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// VALIDASI (BEST PRACTICE)
+	// VALIDASI (Memakai validator yang sudah ada di tenant.go)
 	if err := validate.Struct(input); err != nil {
 		http.Error(w, "Validation failed: "+err.Error(), http.StatusBadRequest)
 		return
