@@ -1,21 +1,39 @@
-# 🗄️ Rancangan Database IAM (Identity and Access Management)
+# 🗄️ Rancangan Database IAM & SaaS (Multi-Tenancy)
 
-Sistem ini menggunakan model **RBAC (Role-Based Access Control)** yang memungkinkan satu User memiliki banyak Role, dan satu Role memiliki banyak Permission.
+Sistem ini menggunakan model **RBAC (Role-Based Access Control)** dan mendukung **Multi-Tenancy** agar bisa digunakan sebagai SaaS.
 
 ---
 
-## 1. Tabel `users`
+## 1. Tabel `tenants`
+Menyimpan data penyewa (perusahaan/organisasi) yang berlangganan.
+
+| Kolom | Tipe Data | Deskripsi |
+| :--- | :--- | :--- |
+| `id` | `BIGSERIAL` (PK) | ID unik tenant. |
+| `name` | `VARCHAR(100)` | Nama organisasi/perusahaan. |
+| `domain` | `VARCHAR(100)` | Domain unik (e.g., `company_a.myapp.com`). |
+| `subscription_plan` | `VARCHAR(20)` | Plan langganan (e.g., `free`, `pro`). |
+| `created_at` | `TIMESTAMP` | Waktu organisasi terdaftar. |
+
+---
+
+## 2. Tabel `users`
 Menyimpan informasi utama identitas pengguna.
 
 | Kolom | Tipe Data | Deskripsi |
 | :--- | :--- | :--- |
 | `id` | `BIGSERIAL` (PK) | Auto-increment ID unik. |
+| `tenant_id` | `BIGINT` (FK) | Relasi ke `tenants.id` (Wajib untuk SaaS). |
 | `username` | `VARCHAR(50)` | Username unik untuk login. |
 | `email` | `VARCHAR(100)` | Alamat email unik. |
-| `password_hash` | `TEXT` | Password yang sudah di-hash (Bcrypt/Argon2). |
+| `password_hash` | `TEXT` | Password yang sudah di-hash. |
 | `is_active` | `BOOLEAN` | Status akun aktif atau dinonaktifkan. |
-| `last_login` | `TIMESTAMP` | Terakhir kali user masuk ke sistem. |
 | `created_at` | `TIMESTAMP` | Waktu registrasi. |
+
+---
+
+## 3. Tabel `roles`
+... (sisanya sama) ...
 
 ---
 
@@ -53,11 +71,34 @@ Menentukan izin apa saja yang dimiliki oleh sebuah Peran.
 
 ---
 
+## 🧹 Cleanup / Reset Script
+Gunakan perintah ini jika ingin menghapus semua tabel dan mengulang dari awal (Urutan penghapusan penting karena adanya *Foreign Key*).
+
+```sql
+DROP TABLE IF EXISTS role_permissions CASCADE;
+DROP TABLE IF EXISTS user_roles CASCADE;
+DROP TABLE IF EXISTS permissions CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS tenants CASCADE;
+```
+
+---
+
 ## 🚀 SQL Script (PostgreSQL)
 
 ```sql
+CREATE TABLE tenants (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    domain VARCHAR(100) UNIQUE,
+    subscription_plan VARCHAR(20) DEFAULT 'free',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE users (
     id BIGSERIAL PRIMARY KEY,
+    tenant_id BIGINT REFERENCES tenants(id) ON DELETE SET NULL,
     username VARCHAR(50) UNIQUE NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
@@ -88,5 +129,12 @@ CREATE TABLE role_permissions (
     role_id BIGINT REFERENCES roles(id) ON DELETE CASCADE,
     permission_id BIGINT REFERENCES permissions(id) ON DELETE CASCADE,
     PRIMARY KEY (role_id, permission_id)
+);
+
+CREATE TABLE tenants (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    domain VARCHAR(100) UNIQUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 ```
