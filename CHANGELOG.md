@@ -2,6 +2,29 @@
 
 Semua perubahan signifikan pada proyek **IAM & SaaS Starter Kit** akan dicatat di file ini.
 
+## [1.1.0] - 2026-03-24
+
+### 🚀 Features
+- **Database Migrations:** Implementasi `golang-migrate` untuk manajemen skema otomatis.
+- **Structured Logging:** Integrasi `zerolog` untuk log sistem berformat JSON yang terstruktur.
+- **API Documentation:** Integrasi Swagger (OpenAPI) untuk eksplorasi API secara interaktif.
+- **Secure Sessions:** Implementasi **Refresh Token** dengan mekanisme *token rotation*.
+- **Quality Assurance:** Penambahan unit testing menggunakan `testify`.
+
+### 🛠️ Refactor
+- Migrasi dari `pgx.Conn` tunggal ke `pgxpool.Pool` untuk stabilitas *concurrency*.
+- Pembersihan sisa-sisa log manual (`fmt`, `color`) ke sistem logging terpusat.
+
+### 🛡️ Security & Hardening
+- Validasi algoritma *signing* pada middleware JWT.
+- Penambahan tabel `refresh_tokens` dengan relasi yang aman ke tabel `users`.
+
+### 📖 Documentation
+- Update `README.md` dengan panduan fitur produksi baru (Swagger, Testing, Migrations).
+- Update `DATABASE.md` dengan skema `refresh_tokens` dan info migrasi.
+
+---
+
 ## [1.0.0] - 2026-03-23
 
 ### 🚀 Features

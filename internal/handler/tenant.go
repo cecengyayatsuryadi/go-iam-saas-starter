@@ -20,6 +20,17 @@ type TenantRegisterInput struct {
 	Password   string `json:"password" validate:"required,min=6"`
 }
 
+// RegisterTenantHandler handles tenant and admin registration
+// @Summary Register a new tenant
+// @Description Register a new tenant along with an admin user
+// @Tags Tenant
+// @Accept json
+// @Produce json
+// @Param input body TenantRegisterInput true "Tenant Registration Input"
+// @Success 201 {object} map[string]interface{}
+// @Failure 400 {string} string "Bad Request"
+// @Failure 500 {string} string "Internal Server Error"
+// @Router /api/tenant/register [post]
 func RegisterTenantHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)

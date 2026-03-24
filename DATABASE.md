@@ -71,10 +71,31 @@ Menentukan izin apa saja yang dimiliki oleh sebuah Peran.
 
 ---
 
+## 5. Tabel `refresh_tokens`
+Menyimpan token untuk memperbarui *Access Token* JWT.
+
+| Kolom | Tipe Data | Deskripsi |
+| :--- | :--- | :--- |
+| `id` | `BIGSERIAL` (PK) | ID unik token. |
+| `user_id` | `BIGINT` (FK) | Relasi ke `users.id`. |
+| `token` | `TEXT` (Unique) | String token refresh. |
+| `expires_at` | `TIMESTAMP` | Waktu kadaluarsa token. |
+| `created_at` | `TIMESTAMP` | Waktu pembuatan. |
+
+---
+
+## 🏗️ Migrations
+Sistem ini menggunakan **golang-migrate** untuk mengelola skema database. Semua file migrasi berada di direktori `migrations/`.
+
+Perubahan skema dilakukan secara otomatis saat aplikasi dijalankan melalui `database.InitDB()`.
+
+---
+
 ## 🧹 Cleanup / Reset Script
 Gunakan perintah ini jika ingin menghapus semua tabel dan mengulang dari awal (Urutan penghapusan penting karena adanya *Foreign Key*).
 
 ```sql
+DROP TABLE IF EXISTS refresh_tokens CASCADE;
 DROP TABLE IF EXISTS role_permissions CASCADE;
 DROP TABLE IF EXISTS user_roles CASCADE;
 DROP TABLE IF EXISTS permissions CASCADE;
@@ -86,55 +107,16 @@ DROP TABLE IF EXISTS tenants CASCADE;
 ---
 
 ## 🚀 SQL Script (PostgreSQL)
+> Catatan: Gunakan file migrasi untuk perubahan di lingkungan produksi.
 
 ```sql
-CREATE TABLE tenants (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    domain VARCHAR(100) UNIQUE,
-    subscription_plan VARCHAR(20) DEFAULT 'free',
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
+-- ... (existing tables) ...
 
-CREATE TABLE users (
+CREATE TABLE refresh_tokens (
     id BIGSERIAL PRIMARY KEY,
-    tenant_id BIGINT REFERENCES tenants(id) ON DELETE SET NULL,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE roles (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(50) UNIQUE NOT NULL,
-    description TEXT
-);
-
-CREATE TABLE permissions (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(100) UNIQUE NOT NULL,
-    description TEXT
-);
-
-CREATE TABLE user_roles (
     user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
-    role_id BIGINT REFERENCES roles(id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, role_id)
-);
-
-CREATE TABLE role_permissions (
-    role_id BIGINT REFERENCES roles(id) ON DELETE CASCADE,
-    permission_id BIGINT REFERENCES permissions(id) ON DELETE CASCADE,
-    PRIMARY KEY (role_id, permission_id)
-);
-
-CREATE TABLE tenants (
-    id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    domain VARCHAR(100) UNIQUE,
+    token TEXT UNIQUE NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 ```

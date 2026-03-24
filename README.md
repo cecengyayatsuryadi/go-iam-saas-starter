@@ -7,21 +7,23 @@ Template ini adalah **Starter Kit** untuk membangun sistem *Identity and Access 
 ## 🛠️ Tech Stack
 - **Language:** Go (Golang)
 - **Database:** PostgreSQL (via Docker)
+- **Migrations:** `golang-migrate`
 - **Driver:** `pgx/v5`
+- **Logging:** `zerolog`
+- **Documentation:** `swaggo` (Swagger)
+- **Testing:** `testify`
 - **Config:** `godotenv`
 
 ---
 
-## 🏗️ Struktur Database (IAM + SaaS)
-Sistem ini menggunakan 6 tabel inti:
-1.  **`tenants`**: Data organisasi/penyewa (Multi-tenancy).
-2.  **`users`**: Data pengguna (Login/Signup).
-3.  **`roles`**: Peran akses (Admin, Editor, dll).
-4.  **`permissions`**: Izin akses spesifik (e.g., `user:create`).
-5.  **`user_roles`**: Relasi User ke Role.
-6.  **`role_permissions`**: Relasi Role ke Permission.
-
-> Detail skema dan SQL Script ada di file [DATABASE.md](./DATABASE.md).
+## ✨ Fitur Utama
+1.  **Multi-Tenancy (SaaS)**: Isolasi data antar organisasi.
+2.  **RBAC**: Otorisasi granular berbasis izin.
+3.  **Secure Auth**: JWT dengan dukungan **Refresh Token** (Token Rotation).
+4.  **Database Migrations**: Skema database terkelola secara otomatis.
+5.  **Structured Logging**: Log berformat JSON untuk kemudahan monitoring.
+6.  **Interactive API Docs**: Dokumentasi Swagger terintegrasi.
+7.  **Automated Testing**: Unit test untuk logika krusial.
 
 ---
 
@@ -36,8 +38,23 @@ Sistem ini menggunakan 6 tabel inti:
     ```
 3.  **Jalankan Aplikasi Go:**
     ```bash
-    go run main.go
+    go run cmd/iam/main.go
     ```
+4.  **Akses Swagger UI:**
+    Buka `http://localhost:8080/swagger/index.html` di browser.
+
+---
+
+## 🧪 Testing
+Jalankan semua unit test dengan perintah:
+```bash
+go test ./...
+```
+
+---
+
+## 🏗️ Migrations
+Migrations dijalankan secara otomatis saat aplikasi dimulai. Jika ingin menambah tabel baru, tambahkan file `.sql` baru di folder `migrations/`.
 
 ---
 
@@ -68,6 +85,7 @@ Jika kamu ingin membuat proyek baru menggunakan template ini ("Gonta-ganti Proye
 - **Cek Status Container:** `docker compose ps`
 - **Masuk ke DB Console:** `docker compose exec db psql -U admin -d iam_db`
 - **Lihat Tabel:** `\dt` (di dalam psql console)
+- **Update Swagger Docs:** `go run github.com/swaggo/swag/cmd/swag init -g cmd/iam/main.go`
 - **Reset Database:** Jalankan script di bagian `Cleanup` di [DATABASE.md](./DATABASE.md).
 
 ---
