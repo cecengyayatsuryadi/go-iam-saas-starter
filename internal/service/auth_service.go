@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"iam/internal/model"
-	"iam/internal/repository"
 
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
@@ -33,11 +32,11 @@ func Register(ctx context.Context, username, email, password string, tenantID in
 		TenantID:     &tenantID,
 	}
 
-	return repository.CreateUser(ctx, user)
+	return userRepo.CreateUser(ctx, user)
 }
 
 func Login(ctx context.Context, email, password string) (*TokenResponse, error) {
-	user, err := repository.GetUserByEmail(ctx, email)
+	user, err := userRepo.GetUserByEmail(ctx, email)
 	if err != nil {
 		return nil, errors.New("invalid credentials")
 	}
@@ -50,20 +49,20 @@ func Login(ctx context.Context, email, password string) (*TokenResponse, error) 
 }
 
 func RefreshToken(ctx context.Context, refreshToken string) (*TokenResponse, error) {
-	userID, expiresAt, err := repository.GetRefreshToken(ctx, refreshToken)
+	userID, expiresAt, err := userRepo.GetRefreshToken(ctx, refreshToken)
 	if err != nil {
 		return nil, errors.New("invalid refresh token")
 	}
 
 	if time.Now().After(expiresAt) {
-		repository.DeleteRefreshToken(ctx, refreshToken)
+		userRepo.DeleteRefreshToken(ctx, refreshToken)
 		return nil, errors.New("refresh token expired")
 	}
 
 	// Delete old token (rotation)
-	repository.DeleteRefreshToken(ctx, refreshToken)
+	userRepo.DeleteRefreshToken(ctx, refreshToken)
 
-	user, err := repository.GetUserByID(ctx, userID)
+	user, err := userRepo.GetUserByID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +92,7 @@ func generateTokens(ctx context.Context, userID int64, tenantID *int64) (*TokenR
 	refreshToken := hex.EncodeToString(b)
 	expiresAt := time.Now().Add(time.Hour * 24 * 7) // 7 days
 
-	err = repository.CreateRefreshToken(ctx, userID, refreshToken, expiresAt)
+	err = userRepo.CreateRefreshToken(ctx, userID, refreshToken, expiresAt)
 	if err != nil {
 		return nil, err
 	}

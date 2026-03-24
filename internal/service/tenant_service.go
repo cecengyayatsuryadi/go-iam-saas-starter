@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
+
 	"iam/internal/model"
-	"iam/internal/repository"
 )
 
 func RegisterTenant(ctx context.Context, tenantName, domain, username, email, password string) (int64, int64, error) {
@@ -14,7 +14,7 @@ func RegisterTenant(ctx context.Context, tenantName, domain, username, email, pa
 		SubscriptionPlan: "free",
 	}
 
-	tenantID, err := repository.CreateTenant(ctx, tenant)
+	tenantID, err := tenantRepo.CreateTenant(ctx, tenant)
 	if err != nil {
 		return 0, 0, err
 	}
